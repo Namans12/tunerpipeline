@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Environment setup for the tagpipe music pipeline.
+set -e
+cd "$(dirname "$0")/.."
+pip install -r requirements.txt
+# Optional external tools (pipeline degrades gracefully without them):
+#  - ffmpeg   : audits/salvage of fake-mp3 video containers, Whisper windows
+#  - fpcalc   : Chromaprint fingerprinting for the `verify` stage
+#               https://acoustid.org/chromaprint
+command -v ffmpeg >/dev/null || echo "NOTE: ffmpeg not installed (optional)"
+command -v fpcalc >/dev/null || echo "NOTE: fpcalc not installed — verify stage disabled (optional)"

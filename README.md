@@ -5,6 +5,14 @@ audio fingerprint, fixes tags, embeds uniform HQ album art, fetches lyrics, and
 renames everything to **`$Artist - $Song_name - $Album.mp3`** so each album
 groups under one clean banner.
 
+`--folder` is scanned **recursively** — every `.mp3` in the folder itself and
+in any subfolders is picked up (skipping the pipeline's own `_pipeline` and
+`_Unverified` dirs). Backups mirror the original subfolder layout, but
+`retag` always writes the final renamed files flat into the top of `--folder`
+(that's what produces the uniform per-album banner across a whole library —
+identical basenames in different subfolders are tracked separately and never
+confused with each other).
+
 ## Install
 
 ```bash

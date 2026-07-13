@@ -30,12 +30,19 @@ def pipe_dir(folder: str) -> str:
     return d
 
 
+SKIP_DIRS = {PIPE_DIR, QUARANTINE_DIR}
+
+
 def list_mp3s(folder: str):
-    return sorted(
-        os.path.join(folder, f)
-        for f in os.listdir(folder)
-        if f.lower().endswith(".mp3") and os.path.isfile(os.path.join(folder, f))
-    )
+    """Recursively find every .mp3 under folder (main dir + all subfolders),
+    skipping the pipeline's own working dirs (_pipeline, _Unverified)."""
+    out = []
+    for root, dirs, files in os.walk(folder):
+        dirs[:] = [d for d in dirs if d not in SKIP_DIRS]
+        for f in files:
+            if f.lower().endswith(".mp3"):
+                out.append(os.path.join(root, f))
+    return sorted(out)
 
 
 def quarantine(folder: str, path: str, reason: str) -> str:

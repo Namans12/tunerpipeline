@@ -107,14 +107,15 @@ def run(folder: str, offline: bool = False, **_) -> int:
     verify = read_verify(folder)
     rows = []
     for f in util.list_mp3s(folder):
-        base = os.path.basename(f)
+        rel = os.path.relpath(f, folder)  # unique identity across subfolders
+        base = os.path.basename(f)  # for filename-split fallback / display only
         try:
             duration = MP3(f).info.length
         except Exception as e:
-            print(f"  SKIP unreadable {base}: {e}")
+            print(f"  SKIP unreadable {rel}: {e}")
             continue
         tags = existing_tags(f)
-        v = verify.get(base, {})
+        v = verify.get(rel, {})
         verdict = v.get("verdict", "")
 
         # identity: fingerprint (OK/TIE) > cleaned existing tags > filename split
@@ -130,7 +131,7 @@ def run(folder: str, offline: bool = False, **_) -> int:
             title = (parts[1] if len(parts) > 1 else parts[0]).strip()
             status = "unverified-filename"
 
-        row = {"filename": base, "title": title, "artist": artist,
+        row = {"filename": rel, "title": title, "artist": artist,
                "albumartist": artist, "album": tags.get("album", ""),
                "track": "", "track_total": "", "disc": 1, "disc_total": 1,
                "year": tags.get("year", ""), "genre": tags.get("genre", ""),
@@ -163,7 +164,7 @@ def run(folder: str, offline: bool = False, **_) -> int:
             row["note"] = (row["note"] + " | " if row["note"] else "") + \
                 "no-lyrics policy candidate (mix/instrumental)"
         rows.append(row)
-        print(f"  {row['status']:20} {base}")
+        print(f"  {row['status']:20} {rel}")
 
     out = os.path.join(util.pipe_dir(folder), "plan.csv")
     with open(out, "w", newline="", encoding="utf-8") as fh:

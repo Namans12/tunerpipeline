@@ -23,10 +23,10 @@ def fpcalc_available() -> bool:
     return shutil.which("fpcalc") is not None
 
 
-def classify(path: str, candidates: list) -> dict:
+def classify(path: str, candidates: list, folder: str) -> dict:
     """candidates: [(score, rid, title, artist), ...] from acoustid.match."""
-    fname = os.path.splitext(os.path.basename(path))[0]
-    row = {"filename": os.path.basename(path)}
+    fname = os.path.splitext(os.path.basename(path))[0]  # basename only for token match
+    row = {"filename": os.path.relpath(path, folder)}  # relpath: unique across subfolders
     if not candidates:
         row.update(verdict="NOMATCH", score="", match="", note="no fingerprint match")
         return row
@@ -74,9 +74,9 @@ def run(folder: str, key: str | None = None, do_quarantine: bool = False, **_) -
     for f in util.list_mp3s(folder):
         try:
             cands = [c for c in acoustid.match(cfg["acoustid_key"], f)]
-            row = classify(f, cands)
+            row = classify(f, cands, folder)
         except Exception as e:
-            row = {"filename": os.path.basename(f), "verdict": "ERROR",
+            row = {"filename": os.path.relpath(f, folder), "verdict": "ERROR",
                    "score": "", "match": "", "note": str(e)}
         rows.append(row)
         print(f"  {row['verdict']:8} {row['score']:>5} {row['filename']}"

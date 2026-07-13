@@ -19,7 +19,10 @@ def lyr_dir(folder: str) -> str:
 
 
 def lyric_path(folder: str, filename: str) -> str:
-    return os.path.join(lyr_dir(folder), os.path.splitext(filename)[0] + ".txt")
+    # filename may be a subfolder-relative path (e.g. "Album/Track.mp3") — flatten
+    # it into a single cache filename so we never need to mkdir nested cache dirs.
+    stem = os.path.splitext(filename)[0].replace(os.sep, "__").replace("/", "__")
+    return os.path.join(lyr_dir(folder), stem + ".txt")
 
 
 def variants(artist: str, title: str):

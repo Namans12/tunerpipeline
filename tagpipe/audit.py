@@ -21,8 +21,8 @@ def probe_container(path: str) -> str:
     return ""
 
 
-def audit_file(path: str) -> dict:
-    row = {"filename": os.path.basename(path),
+def audit_file(path: str, folder: str) -> dict:
+    row = {"filename": os.path.relpath(path, folder),  # preserves subfolder identity
            "size_mb": round(os.path.getsize(path) / 1e6, 2)}
     row["container"] = probe_container(path)
     try:
@@ -73,7 +73,7 @@ def run(folder: str, **_) -> int:
     if not files:
         print(f"No .mp3 files in {folder}")
         return 1
-    rows = [audit_file(f) for f in files]
+    rows = [audit_file(f, folder) for f in files]
     out = os.path.join(util.pipe_dir(folder), "audit.csv")
     cols = ["filename", "size_mb", "duration_s", "bitrate_kbps", "title", "artist",
             "albumartist", "album", "track", "year", "genre", "art_count", "art_kb",

@@ -14,7 +14,9 @@ def run(folder: str, backup: str | None = None, **_) -> int:
     files = util.list_mp3s(folder)
     copied = 0
     for f in files:
-        dest = os.path.join(backup, os.path.basename(f))
+        rel = os.path.relpath(f, folder)  # preserve subfolder structure
+        dest = os.path.join(backup, rel)
+        os.makedirs(os.path.dirname(dest), exist_ok=True)
         if os.path.exists(dest) and os.path.getsize(dest) == os.path.getsize(f):
             continue
         shutil.copy2(f, dest)

@@ -75,7 +75,9 @@ def run(folder: str, **_) -> int:
                 orig = plan.get(util.norm_key(r["file"]))
                 if orig is None:
                     continue
-                orig_stem = os.path.splitext(orig["filename"])[0]
+                # use basename only: a subfolder name (e.g. "Album 2019") would
+                # otherwise pollute the token-overlap signal
+                orig_stem = os.path.splitext(os.path.basename(orig["filename"]))[0]
                 if len(util.tokens(orig_stem)) < 2:
                     continue  # uninformative original name (e.g. track1.mp3) — no signal
                 overlap = util.token_overlap(

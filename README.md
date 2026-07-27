@@ -76,3 +76,12 @@ python -m tagpipe check  --folder "<folder>"   # scripted post-run checklist
 
 See `.acentric/testing/` for the smoke-test procedure (generates fake MP3s with
 ffmpeg and runs the offline stages end-to-end).
+
+## Related Repositories
+
+| Repo | Relationship |
+|---|---|
+| [`musicpipeline`](https://github.com/Namans12/musicpipeline) | Earlier Electron/TypeScript take on the same problem — fingerprint, fetch metadata, retag, rename |
+| [`musicpipeline--best`](https://github.com/Namans12/musicpipeline--best) | Its most developed copy; the `claude` branch adds album-coherence and track-verification checks |
+
+`tagpipe` is an independent Python rewrite, sharing no code with those. If you want a GUI, they have one; this is the CLI-first, safety-first version.

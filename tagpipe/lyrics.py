@@ -38,23 +38,41 @@ def variants(artist: str, title: str):
 
 
 def run(folder: str, **_) -> int:
+    import concurrent.futures
+    import threading
+
     rows = read_plan(folder)
     got = skipped = missing = 0
-    for r in rows:
+    print_lock = threading.Lock()
+
+    def process_row(r):
+        nonlocal got, skipped, missing
         fname, title, artist = r["filename"], r["title"], r["artist"]
         if util.NO_LYRICS_RE.search(title):
-            skipped += 1
-            print(f"  policy-skip  {fname}")
-            continue
+            with print_lock:
+                skipped += 1
+                print(f"  policy-skip  {fname}")
+            return
+
+        genre_lower = r.get("genre", "").lower()
+        if genre_lower in ("classical", "score"):
+            with print_lock:
+                skipped += 1
+                print(f"  genre-skip   {fname}")
+            return
+
         lp = lyric_path(folder, fname)
         if os.path.exists(lp):
-            got += 1
-            continue
+            with print_lock:
+                got += 1
+            return
+
         path = os.path.join(folder, fname)
         try:
             duration = int(MP3(path).info.length)
         except Exception:
             duration = None
+
         found = None
         for a, t in variants(artist, title):
             res = util.lrclib_get(a, t, r.get("album") or None, duration) \
@@ -62,17 +80,25 @@ def run(folder: str, **_) -> int:
             if res and (res.get("plainLyrics") or "").strip():
                 found = res
                 break
+
         if found:
             with open(lp, "w", encoding="utf-8") as fh:
                 fh.write(found["plainLyrics"].strip())
             if (found.get("syncedLyrics") or "").strip():
                 with open(lp[:-4] + ".lrc", "w", encoding="utf-8") as fh:
                     fh.write(found["syncedLyrics"].strip())
-            got += 1
-            print(f"  fetched      {fname}")
+            with print_lock:
+                got += 1
+                print(f"  fetched      {fname}")
         else:
-            missing += 1
-            print(f"  not-found    {fname}")
+            with print_lock:
+                missing += 1
+                print(f"  not-found    {fname}")
+
+    print("Fetching lyrics concurrently using 16 workers...")
+    with concurrent.futures.ThreadPoolExecutor(max_workers=16) as executor:
+        list(executor.map(process_row, rows))
+
     print(f"\nLyrics: {got} available, {skipped} policy-skipped, {missing} not on LRCLIB "
           f"(existing USLT frames are kept at retag when no fetched file exists)")
     return 0

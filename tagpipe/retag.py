@@ -20,8 +20,17 @@ def target_name(row: dict) -> str:
     artist = util.straighten(row["artist"]).strip()
     title = util.straighten(row["title"]).strip()
     album = util.straighten(row["album"]).strip()
+    if len(artist) > 90:
+        artist = artist[:87] + "..."
+    if len(title) > 90:
+        title = title[:87] + "..."
+    if len(album) > 60:
+        album = album[:57] + "..."
     parts = [p for p in (artist, title, album) if p]
-    return util.sanitize(" - ".join(parts)) + ".mp3"
+    name = util.sanitize(" - ".join(parts))
+    if len(name) > 220:
+        name = name[:217] + "..."
+    return name + ".mp3"
 
 
 def run(folder: str, apply: bool = False, force: bool = False, **_) -> int:

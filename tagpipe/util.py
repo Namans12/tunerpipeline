@@ -11,7 +11,7 @@ import datetime
 import requests
 
 PIPE_DIR = "_pipeline"
-QUARANTINE_DIR = "_Unverified"
+QUARANTINE_DIR = "issues"
 ILLEGAL = '<>:"/\\|?*'
 JUNK_FRAMES = ("COMM", "TXXX", "PRIV", "POPM", "WXXX")
 COUNTERFEIT_RE = re.compile(
@@ -215,7 +215,7 @@ def lrclib_get(artist: str, track: str, album: str | None = None,
     if duration:
         params["duration"] = duration
     try:
-        r = HTTP.get("https://lrclib.net/api/get", params, min_gap=0.6)
+        r = HTTP.get("https://lrclib.net/api/get", params, min_gap=0.05)
         if r.ok:
             return r.json()
     except requests.RequestException:
